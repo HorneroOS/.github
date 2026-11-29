@@ -149,5 +149,11 @@ then check the [edition catalogue](https://horneroos.com/editions/) and the
 - **Want to help?** Read the [contribution guide](https://github.com/HorneroOS/.github/blob/main/CONTRIBUTING.md),
   find the owning repository above, then check its open issues and pull requests.
 
+## HorneroOS for Organizations & Sponsorship
+
+Teams can adopt shared upstream HorneroOS without maintaining a private OS fork by layering an organization overlay (Hornero Apps manifests, source policies, workspace profiles, and local PluginKit extensions) on top of standard releases. See [HorneroOS for Organizations](https://www.horneroos.com/organizations/) and the official [org-template](https://github.com/HorneroOS/org-template) repository.
+
+HorneroOS is open source and free to use—sponsorship is completely voluntary and never required to use, deploy, or contribute to HorneroOS. If HorneroOS saves your team time or you want to support ongoing maintenance directly, you can sponsor the principal maintainer via [GitHub Sponsors](https://github.com/sponsors/ulises-jeremias).
+
 HorneroOS is developed in the open. Contributions, careful bug reports and
 thoughtful product feedback are welcome.
