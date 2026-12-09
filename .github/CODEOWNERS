@@ -1,0 +1,4 @@
+# Default ownership for HorneroOS/.github governance and community defaults.
+# Note: GitHub does not inherit CODEOWNERS across organization repositories;
+# see governance/docs/first-pr.md for the per-repo ownership convention.
+* @ulises-jeremias

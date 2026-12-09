@@ -1,0 +1,110 @@
+# Manual post-rotation verification for AUR publishing workflows.
+#
+# Checks public workflow run status across HorneroOS/{hornero,shell,config,greeter}
+# and live AUR git HEAD + .SRCINFO metadata (strictly metadata-only; never touches
+# or prints secret material). See governance/docs/aur-key-rotation-verification.md.
+
+name: verify-aur-publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository scope to verify (all, hornero, shell, config, or greeter)."
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - hornero
+          - shell
+          - config
+          - greeter
+      since:
+        description: "Optional ISO-8601 timestamp (e.g. 2026-12-10T00:00:00Z) requiring runs updated on/after this time."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify AUR publish workflows and live AUR packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: ${{ inputs.repo }}
+          SINCE_TS: ${{ inputs.since }}
+        run: |
+          set -euo pipefail
+
+          TARGETS=(
+            "hornero|release.yml|horneroctl-bin"
+            "shell|aur-publish.yml|hornero-shell"
+            "config|aur-publish.yml|hornero-config"
+            "greeter|aur-publish.yml|hornero-greeter"
+            "greeter|aur-publish-greetd.yml|hornero-greeter-greetd"
+          )
+
+          {
+            echo "## AUR Publish Verification"
+            echo ""
+            if [[ -n "${SINCE_TS}" ]]; then
+              echo "- Filter: \`updated_at >= ${SINCE_TS}\`"
+            fi
+            echo ""
+            echo "| Repo | Workflow | AUR Package | Latest Run | Conclusion | Updated At | AUR Version | AUR HEAD |"
+            echo "| --- | --- | --- | --- | --- | --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          fail=0
+          for entry in "${TARGETS[@]}"; do
+            IFS='|' read -r repo wf pkg <<< "$entry"
+            if [[ "${TARGET_REPO}" != "all" && "${TARGET_REPO}" != "${repo}" ]]; then
+              continue
+            fi
+
+            run_json="$(gh api "repos/HorneroOS/${repo}/actions/workflows/${wf}/runs?per_page=1" --jq '.workflow_runs[0] // {}')"
+            run_id="$(printf '%s' "$run_json" | jq -r '.id // "none"')"
+            status="$(printf '%s' "$run_json" | jq -r '.status // "missing"')"
+            conclusion="$(printf '%s' "$run_json" | jq -r '.conclusion // "none"')"
+            updated_at="$(printf '%s' "$run_json" | jq -r '.updated_at // "n/a"')"
+            html_url="$(printf '%s' "$run_json" | jq -r '.html_url // ""')"
+
+            aur_head="$(git ls-remote "https://aur.archlinux.org/${pkg}.git" HEAD | awk '{print $1}' || true)"
+            srcinfo="$(curl -fsSL "https://aur.archlinux.org/cgit/aur.git/plain/.SRCINFO?h=${pkg}" || true)"
+            pkgver="$(printf '%s\n' "$srcinfo" | awk -F' = ' '/^\tpkgver = / {print $2; exit}')"
+            pkgrel="$(printf '%s\n' "$srcinfo" | awk -F' = ' '/^\tpkgrel = / {print $2; exit}')"
+            aur_ver="${pkgver:-unknown}-${pkgrel:-?}"
+
+            row_ok=true
+            if [[ "${status}" != "completed" || "${conclusion}" != "success" ]]; then
+              row_ok=false
+            fi
+            if [[ -n "${SINCE_TS}" && "${updated_at}" < "${SINCE_TS}" ]]; then
+              row_ok=false
+            fi
+            if [[ -z "${aur_head}" || -z "${pkgver}" ]]; then
+              row_ok=false
+            fi
+
+            if [[ -n "${html_url}" ]]; then
+              run_cell="[#${run_id}](${html_url})"
+            else
+              run_cell="none"
+            fi
+            aur_cell="\`${aur_head:0:12}\`"
+            if [[ "$row_ok" != "true" ]]; then
+              fail=1
+              conclusion="${conclusion} (FAIL)"
+            fi
+
+            echo "| \`${repo}\` | \`${wf}\` | [\`${pkg}\`](https://aur.archlinux.org/packages/${pkg}) | ${run_cell} | ${conclusion} | \`${updated_at}\` | \`${aur_ver}\` | ${aur_cell} |" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          cat "$GITHUB_STEP_SUMMARY"
+          exit "$fail"
