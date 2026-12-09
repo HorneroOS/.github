@@ -1,0 +1,77 @@
+# Reusable GitHub Release publisher for pkg/<pkgname>-v<version> AUR tags.
+#
+# Callers invoke this job after `aur-publish` succeeds so every published AUR
+# package tag also receives an idempotent GitHub Release with generated notes
+# and a direct link to the AUR package page.
+
+name: pkg-release (reusable)
+
+"on":
+  workflow_call:
+    inputs:
+      pkgname:
+        description: "AUR package name (matching pkg/<pkgname>-v<version>)."
+        required: true
+        type: string
+      display-name:
+        description: "Human-readable release title prefix (e.g. 'Hornero Greeter')."
+        required: true
+        type: string
+      tag:
+        description: "Git tag to release (defaults to github.ref_name)."
+        required: false
+        default: ""
+        type: string
+      latest:
+        description: "Whether to mark this release as Latest."
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release for pkg tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PKGNAME: ${{ inputs.pkgname }}
+          DISPLAY_NAME: ${{ inputs.display-name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          MARK_LATEST: ${{ inputs.latest }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          PREFIX="pkg/${PKGNAME}-v"
+          if [[ "${TAG}" != "${PREFIX}"* ]]; then
+            echo "ERROR: tag '${TAG}' does not start with '${PREFIX}'" >&2
+            exit 1
+          fi
+          VERSION="${TAG#"$PREFIX"}"
+          TITLE="${DISPLAY_NAME} ${VERSION}"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping."
+            exit 0
+          fi
+          PREV_TAG="$(
+            gh release list --repo "${GITHUB_REPOSITORY}" --limit 50 --json tagName \
+              --jq "[.[] | select(.tagName | startswith(\"${PREFIX}\")) | select(.tagName != \"${TAG}\")][0].tagName // \"\""
+          )"
+          FLAGS=(--repo "${GITHUB_REPOSITORY}" --verify-tag --title "${TITLE}" --generate-notes)
+          if [[ -n "${PREV_TAG}" ]]; then
+            FLAGS+=(--notes-start-tag "${PREV_TAG}")
+          fi
+          if [[ "${VERSION}" == *preview* || "${VERSION}" == *rc* || "${VERSION}" == *alpha* || "${VERSION}" == *beta* ]]; then
+            FLAGS+=(--prerelease)
+          fi
+          if [[ "${MARK_LATEST}" != "true" ]]; then
+            FLAGS+=(--latest=false)
+          fi
+          NOTES="AUR package: [\`${PKGNAME}\`](https://aur.archlinux.org/packages/${PKGNAME}) (\`${TAG}\`)."
+          gh release create "${TAG}" "${FLAGS[@]}" --notes "${NOTES}"
