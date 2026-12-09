@@ -82,3 +82,10 @@ TypeScript, reusable `workflow_call` in
 `.github/workflows/pr-governance.yml`, pinned by SHA) runs on pull
 requests across adopting repositories. Fork PRs write findings to
 `GITHUB_STEP_SUMMARY` so they never fail with `403` on read-only tokens.
+
+## Package GitHub Releases
+
+The reusable `.github/workflows/pkg-release.yml` workflow (`workflow_call`,
+pinned by SHA) pairs with `pkg/<pkgname>-v<version>` AUR publishing jobs so
+every published AUR tag also gets an idempotent GitHub Release with generated
+release notes and a direct AUR package link.
