@@ -28,11 +28,17 @@ The short routing table is:
 | Official website and showcase | [website](https://github.com/HorneroOS/website) |
 | Plugins and extension packages | [plugins](https://github.com/HorneroOS/plugins) |
 | System and graphical acceptance | [qa](https://github.com/HorneroOS/qa) |
+| Organization workstation overlay template | [org-template](https://github.com/HorneroOS/org-template) |
+| Ephemeral VM launchers and demo playground | [playground](https://github.com/HorneroOS/playground) |
 | Organization-wide contribution defaults and governance | [.github](https://github.com/HorneroOS/.github) |
 
 Before opening work, search the owning repository's issues and pull requests
-for an existing discussion. For a cross-repository change, identify the source
-of truth and describe any required coordination in the PR.
+for an existing discussion. If you are making your first contribution, check
+issues labelled `good first issue` and follow the
+[first-PR onboarding guide](governance/docs/first-pr.md) for per-repo local
+verification commands and `CODEOWNERS` conventions. For a cross-repository
+change, identify the source of truth and describe any required coordination in
+the PR.
 
 ## Make a reviewable contribution
 
