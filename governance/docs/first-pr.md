@@ -49,6 +49,68 @@ opening a PR, then verify all GitHub Actions checks on your PR turn green:
 > `installer`, full `qa` suites) run in GitHub Actions CI rather than on
 > constrained laptops.
 
+## Troubleshooting local checks
+
+Common snags when running the checks above for the first time. None of these
+fixes needs `sudo` pip installs or host-wide overrides.
+
+### GitHub CLI (`gh`) authentication and scopes
+
+```sh
+gh auth status
+```
+
+Opening PRs and pushing needs the `repo` scope; reading or editing GitHub
+Projects needs `project`. If a scope is missing, add it without logging out:
+
+```sh
+gh auth refresh -s repo -s project
+```
+
+If `gh auth status` reports no login, run `gh auth login` first.
+
+### Python checks (`PyYAML`, `pytest`)
+
+`scripts/check-org-yaml.py` needs PyYAML, and several repositories use
+`pytest`. On distributions that mark the system Python as externally managed
+(PEP 668, for example Arch Linux), `pip install` outside an environment fails
+with `externally-managed-environment`. Do not work around this with
+`--break-system-packages`; use one of these instead:
+
+```sh
+# Option 1: virtual environment
+python3 -m venv .venv && . .venv/bin/activate
+pip install pyyaml pytest
+
+# Option 2: uv
+uv venv && . .venv/bin/activate
+uv pip install pyyaml pytest
+
+# Option 3: distribution packages (Arch Linux)
+sudo pacman -S python-yaml python-pytest
+```
+
+Keep the virtual environment (`.venv/`) out of your commits.
+
+### Node.js version
+
+The label-sync tooling requires Node.js 22 or newer (`"node": ">=22"`), and
+`governance/danger/` pins an exact version in its `.nvmrc`. A mismatch shows up
+as `npm ci` engine warnings or TypeScript build errors. Check and align it:
+
+```sh
+node --version
+cat governance/danger/.nvmrc
+fnm install && fnm use   # run inside the directory that has the .nvmrc
+```
+
+### `shellcheck` is not installed
+
+Repositories such as `org-template` run `shellcheck` locally. Install it with
+your package manager (`sudo pacman -S shellcheck`, `sudo apt install shellcheck`
+or `brew install shellcheck`), then re-run the check. If you cannot install it,
+CI runs the same check on your PR.
+
 ## `CODEOWNERS` ownership convention
 
 GitHub does **not** inherit `.github/CODEOWNERS` from `HorneroOS/.github` into
