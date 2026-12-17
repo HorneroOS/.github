@@ -14,11 +14,21 @@ lives on issues, taxonomy in
 | [1 · HorneroOS Installer](https://github.com/orgs/HorneroOS/projects/1) | Installation outcomes and acceptance; transition to Panda Foss's official installer | installer + blocking cross-repo work |
 | [2 · HorneroOS Roadmap](https://github.com/orgs/HorneroOS/projects/2) | Umbrella: **every** organization issue (open and closed), grouped by M0–M5 milestone | cross-repo sequencing against [hornero#154](https://github.com/HorneroOS/hornero/issues/154) |
 | [3 · HorneroOS Shell & Desktop](https://github.com/orgs/HorneroOS/projects/3) | Desktop experience & extensions | shell, plugins, greeter, config issues |
-| [4 · HorneroOS Platform & Release](https://github.com/orgs/HorneroOS/projects/4) | Core platform, releases, acceptance | hornero, qa issues |
-| [5 · HorneroOS Docs, Web & Governance](https://github.com/orgs/HorneroOS/projects/5) | Handbook, website, org governance | docs, website, .github issues |
+| [4 · HorneroOS Platform & Release](https://github.com/orgs/HorneroOS/projects/4) | Core platform, releases, acceptance | hornero, qa, org-template, playground issues |
+| [5 · HorneroOS Docs, Web & Governance](https://github.com/orgs/HorneroOS/projects/5) | Handbook, website, org governance | docs, website, .github issues, plus hosted `/try` work from playground |
 
 The personal `ulises-jeremias/dotfiles` repo is out of scope: it
 is not an organization repository.
+
+## Specialized mappings for newer repositories
+
+Every issue also goes to the umbrella Roadmap (#2). The repositories below
+have a specialized project beyond the default mapping:
+
+| Repository | Roadmap (#2) | Specialized project(s) |
+| --- | --- | --- |
+| [`org-template`](https://github.com/HorneroOS/org-template) | Yes | [4 · Platform & Release](https://github.com/orgs/HorneroOS/projects/4) |
+| [`playground`](https://github.com/HorneroOS/playground) | Yes | [4 · Platform & Release](https://github.com/orgs/HorneroOS/projects/4); also [5 · Docs, Web & Governance](https://github.com/orgs/HorneroOS/projects/5) for hosted `/try` work |
 
 ## Shared conventions (mirroring project 1)
 
