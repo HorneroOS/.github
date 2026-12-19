@@ -31,7 +31,7 @@ project's [roots and design history](https://horneroos.com/roots/).
 HorneroOS composes the system, the desktop and the everyday tools into one
 product. Every edition shares a Wayland-first desktop built around Hornero
 Shell 1.6 (with Signal Flight Welcome, Hornero Apps, Hornero Companion and
-35 official plugins); both **Hyprland** (default) and **Niri** are supported
+38 official plugins); both **Hyprland** (default) and **Niri** are supported
 compositors.
 
 - **Desktop** — the everyday workstation for development and daily work.
@@ -83,7 +83,7 @@ and release notes are the source of truth for maturity.
 | **HorneroOS Gaming** | Supported. Daily-driven on physical hardware and validated on UEFI/BIOS KVM; cross-vendor Mesa/Vulkan, 32-bit compat, GameMode, Gamescope and MangoHud. |
 | **Hyprland & Niri sessions** | Supported. Hyprland is the default compositor; Niri is a supported first-class session. **labwc** remains Planned. |
 | **Server and Agents** | Planned. Not offered as installable editions yet. |
-| **Hornero Signal & Shell** | Supported. Hornero Shell 1.6 with Signal Flight Welcome, Hornero Apps, Hornero Companion and 35 official plugins. |
+| **Hornero Signal & Shell** | Supported. Hornero Shell 1.6 with Signal Flight Welcome, Hornero Apps, Hornero Companion and 38 official plugins. |
 | **Installation, VM & AUR** | Supported. Signed live/installable ISO (SHA-256 + GPG), preinstalled QCOW2 VM image and Arch/AUR packages, validated across physical workstations plus UEFI and BIOS KVM. |
 
 See the [release page](https://horneroos.com/releases) and the
@@ -126,6 +126,8 @@ then check the [edition catalogue](https://horneroos.com/editions/) and the
 | [docs](https://github.com/HorneroOS/docs) | User, contributor and architecture documentation, including the design RFCs. |
 | [website](https://github.com/HorneroOS/website) | The official product site, captures and documentation experience. |
 | [qa](https://github.com/HorneroOS/qa) | Reproducible graphical and system acceptance evidence. |
+| [org-template](https://github.com/HorneroOS/org-template) | Organization workstation overlay template: `horneroctl` app manifests, source policies, base profiles and onboarding scripts. |
+| [playground](https://github.com/HorneroOS/playground) | Ephemeral VM launchers and the browser-based demo playground. |
 | [.github](https://github.com/HorneroOS/.github) | Organization profile, contribution guidance and community health files. |
 
 ## Start here
