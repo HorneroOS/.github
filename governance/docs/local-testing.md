@@ -2,6 +2,10 @@
 
 Validate the org defaults before pushing.
 
+If a command below fails because of `gh` scopes, a Python environment or a
+Node.js version mismatch, see
+[Troubleshooting local checks](first-pr.md#troubleshooting-local-checks).
+
 ## YAML parses
 
 ```sh
